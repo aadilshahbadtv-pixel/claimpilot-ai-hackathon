@@ -4,7 +4,7 @@
 
 ClaimPilot AI is an autonomous, India-focused consumer warranty research and claim preparation agent built for **AI Agent Hackathon 2026 (Cosmicraft Labs — Open Innovation)**.
 
-It turns a purchase invoice and a natural-language issue description into an evidence-backed warranty assessment, a downloadable 11-section A4 PDF claim report, an editable email draft, and a persistent Digital Product Passport.
+It turns a purchase invoice and a natural-language issue description into an evidence-backed warranty assessment, a print-friendly A4 PDF claim report (Sections A–G with bundled Unicode fonts), an editable email draft with intelligent issue validation, and a persistent Digital Product Passport.
 
 > **Important:** ClaimPilot AI provides preliminary, evidence-based warranty research and claim preparation assistance — not legal advice or a guaranteed approval prediction. Final eligibility is always decided by the manufacturer or authorised warranty provider following inspection.
 
@@ -49,18 +49,19 @@ The modular orchestrator lives under `backend/app/agents/`:
 5. **Source Verification** — Ranks official vs. secondary domains, checks regional path applicability, and detects conflicting durations.
 6. **Coverage & Exclusion Assessment** — Grounds Gemini reasoning strictly in retrieved evidence IDs; strips fabricated references and percentages.
 7. **Evidence Auditor** — Produces completeness checklists and extracts only retrieved official support links.
-8. **Claim Package Generator** — Exports an 11-section A4 ReportLab PDF and editable email drafts (`warranty_claim`, `warranty_clarification`, `inspection_request`, rejection recovery).
+8. **Claim Package Generator** — Exports a print-friendly A4 ReportLab PDF (Sections A–G using bundled Bitstream Vera TTF fonts) with clickable `View Source` citations, editable email drafts (`warranty_claim`, `warranty_clarification`, `inspection_request`, `rejection_followup`) guarded by backend issue validation, and safe `mailto:` / Gmail Compose / `.eml` export helpers.
 
 ---
 
 ## Key Features
 
-- **Digital Product Passport** — Register products once in SQLite with masked serials, Vault documents, service history, `.ics` expiry reminders, and invoice reuse across claims.
+- **Digital Product Passport & Unified Claim Workflow** — Register products once with masked serials, Vault documents, service history, and `.ics` expiry reminders. Both `New Claim` and `Product Passport → Start Claim` share the same unified workflow, reusing existing invoices with zero duplicate extraction or document storage.
 - **Document Vault** — Stores *validated, re-encoded* image bytes outside public static directories with authenticated download endpoints and compensating cleanup on DB errors.
-- **Authentication & Isolation** — Argon2id password hashing, SHA-256-hashed session tokens in `HttpOnly` cookies, CSRF protection, and strict ownership checks on every query.
-- **Guest Demo Mode** — Minimal no-sidebar temporary session for instant judge testing without signup.
-- **Claim Lifecycle & Rejection Recovery** — 11 lifecycle states separating system events from user-recorded updates, plus factual rejection-correspondence analysis.
-- **Modern Accessible UI** — React 18 + Vite 6, 8-point design tokens (`theme.css`), Light/Dark modes, scroll-driven feature showcase, travelling-light wordmark footer, 0px collapsible sidebar, and OS-aware `⌘ K` / `Ctrl K` command palette.
+- **Authentication, Cross-Tab Sync & Isolation** — Argon2id password hashing, SHA-256-hashed session tokens in `HttpOnly` cookies, CSRF protection, `BroadcastChannel`/`storage` cross-tab logout & expiry sync, `visibilitychange` revalidation, and strict ownership checks on every query.
+- **Guest Demo Mode** — Minimal no-sidebar temporary session for instant judge testing without signup; stops explicitly for user confirmation before clicking **Analyse Warranty**.
+- **Product-Context AI & Reliability** — Detects product/service context (e.g., headphones, washing machine, laptop, consulting service) to tailor clarification questions and downgrade unrelated policy pages. Includes centralized capped exponential backoff retries, `GEMINI_FALLBACK_MODEL` switching, and research checkpointing.
+- **Claim Lifecycle & Rejection Assist** — 11 lifecycle states separating system events from user-recorded updates, plus manual manufacturer response analysis with editable reply fields, `Copy Reply`, and `Compose Email`.
+- **Modern Accessible UI** — React 18 + Vite 6, 8-point design tokens (`theme.css`), Soft Ivory (`#F7F8F2`) / Midnight Black (`#0B0B0C`) / Lime Green (`#C6F432`) light theme plus preserved dark theme, dynamic themed report preview (independent of white-page PDF export), collapsible source cards, live `IssueTextarea` character counters, compact segmented agent trace, and OS-aware `⌘ K` / `Ctrl K` command palette.
 
 ---
 
@@ -81,9 +82,9 @@ Both `frontend/` and `backend/` include cross-platform `justfile` helpers (macOS
 ```bash
 cd backend
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 # Add GEMINI_API_KEY and TAVILY_API_KEY in backend/.env (or set DEMO_MODE=true)
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -92,7 +93,7 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```bash
 cd frontend
 npm ci
-cp .env.example .env
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
@@ -106,7 +107,8 @@ Open http://127.0.0.1:5173 (API docs: http://127.0.0.1:8000/docs).
 | Variable | Purpose |
 | --- | --- |
 | `GEMINI_API_KEY` | Google Gemini API key (backend secret only) |
-| `GEMINI_MODEL` | Gemini model ID (default: `gemini-3.5-flash-lite`) |
+| `GEMINI_MODEL` | Primary Gemini model ID (default: `gemini-3.5-flash-lite`) |
+| `GEMINI_FALLBACK_MODEL` | Lighter fallback Gemini model for eligible retry failures (default: `gemini-2.5-flash-lite`) |
 | `TAVILY_API_KEY` | Tavily Search API key (backend secret only) |
 | `APP_ENV` | `development` or `production` |
 | `DEMO_MODE` | `true` for labelled synthetic fixtures without external keys |
