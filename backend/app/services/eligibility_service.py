@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import List, Literal, Optional
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 from app.config import Settings
@@ -13,7 +13,6 @@ from app.schemas.claim import (
     CoverageItem,
     EligibilityResult,
     EligibilityStatus,
-    EvidenceRecord,
     IssueRecord,
 )
 from app.services.gemini_service import GeminiService

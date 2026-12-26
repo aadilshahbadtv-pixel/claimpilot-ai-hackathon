@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Literal, Optional
+from typing import Dict, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 ThemePreference = Literal["light", "dark", "system"]
